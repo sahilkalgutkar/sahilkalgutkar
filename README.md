@@ -209,6 +209,21 @@ Most race bugs in a backend live in service code, not in the database: read a ro
 
 ## 🧰 More Projects
 
+### [gpu-tco](https://github.com/sahilkalgutkar/gpu-tco) — What a data-center GPU-hour costs to own and run, built from public sources
+[![CI](https://github.com/sahilkalgutkar/gpu-tco/actions/workflows/ci.yml/badge.svg)](https://github.com/sahilkalgutkar/gpu-tco/actions/workflows/ci.yml)
+[![Dashboard](https://img.shields.io/badge/dashboard-live-3584E4)](https://sahilkalgutkar.github.io/gpu-tco/)
+
+GPU rental prices are public; what the GPUs cost the cloud renting them out is not. I built a model that works it out for **HGX H100, HGX B200, GB200 NVL72 and GB300 NVL72** from the parts that are public — server prices, power draw, electricity, colocation rent, cost of capital, depreciation schedules — with every input linked to its source and marked as quoted, estimated or assumed.
+- Most of the code is checks, because cost models go wrong quietly: electricity typed in cents, an 8-GPU server entered as 80 GPUs, a per-instance rental price read as per-GPU. Each still produces a plausible number, so `make demo` seeds all of them into copies of the inputs and fails unless each is caught by the check meant for it
+- A GPU-count typo is the subtle one: 80 is a perfectly valid count, so it is caught by what it does to the *other* inputs — the server's price and power per GPU become impossible
+- Every release is diffed against the last: an input that changed with no written reason fails, and so does a formula change that would quietly restate an old release without a methodology version bump
+- The answer runs from **$1.51** per sold H100-hour to **$3.52** for GB300. Capital is 55–67% of it, and a full year's swing in US industrial electricity prices moves a GB300-hour by **4 cents** — what actually moves it is utilization and depreciation life (4 years instead of 6 takes GB300 from $3.52 to $4.43)
+- On-demand list prices are **2.7–5.9×** the model's cost; at Lambda's list price an H100 covers its full cost if it is rented 28% of the time
+- Cross-checked against an independent GB300 estimate ($2.60–2.90): the model is higher, and lands within 15% once financing is left out — which looks like the cost their figure leaves out, though the article does not say
+- A property test found that a cost of capital near zero divided by a rounding error; the annuity now goes through `log1p`/`expm1` and meets straight-line depreciation smoothly at zero
+- The dashboard is a static Next.js site that recomputes everything in the browser as you move an assumption, and its TypeScript copy of the model has to match the Python one on 304 generated cases to 1e-9. The first CI run failed on those cases themselves: Linux and macOS round `exp` differently in the last bit, so checking the committed file was up to date *byte for byte* was the wrong test
+- `Python · TypeScript · Next.js · React · Cost Modelling · Data Validation · Hypothesis · Vitest · GitHub Actions · GitHub Pages`
+
 ### [queryforge](https://github.com/sahilkalgutkar/queryforge) — A columnar SQL query engine written from the wire up in Rust
 [![CI](https://github.com/sahilkalgutkar/queryforge/actions/workflows/ci.yml/badge.svg)](https://github.com/sahilkalgutkar/queryforge/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/sahilkalgutkar/queryforge/branch/main/graph/badge.svg)](https://codecov.io/gh/sahilkalgutkar/queryforge)
