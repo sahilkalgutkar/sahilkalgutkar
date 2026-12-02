@@ -214,6 +214,18 @@ Most race bugs in a backend live in service code, not in the database: read a ro
 
 ## 🧰 More Projects
 
+### [blackwell-cluster-playbook](https://github.com/sahilkalgutkar/blackwell-cluster-playbook) — Bring-up, validation and benchmarking for NVIDIA Blackwell GPU clusters
+[![CI](https://github.com/sahilkalgutkar/blackwell-cluster-playbook/actions/workflows/ci.yml/badge.svg)](https://github.com/sahilkalgutkar/blackwell-cluster-playbook/actions/workflows/ci.yml)
+
+New GPU nodes fail in boring, expensive ways: one NVLink down, a NIC on the wrong socket, an NVL72 tray that never joined the rack's NVLink domain. I built a checklist you can run for deciding whether to trust a node with a real job — from a single **HGX B200** to a **GB200/GB300 NVL72** rack — plus the Slurm, Kubernetes and inference configs to put those nodes to work.
+- `bcp` detects the platform (HGX baseboard, DGX, NVL72 tray), runs **DCGM, nccl-tests and nvbandwidth**, and turns their output into pass/fail checks with thresholds per GPU model
+- An NVL72 tray has only four local GPUs, so it looks like a 4-GPU server until you read `nvidia-smi -q`: each GPU reports that it joined a rack-wide NVLink fabric, which is how `bcp` tells a tray from a small box
+- A degraded link shows up in several places at once while point-to-point copy tests can look nearly normal, so the checks cover all of them. The demo's broken node, two NVLinks down on one GPU, fails on topology, DCGM and collective bandwidth while its copy-bandwidth test still passes
+- `collect` keeps the raw output, so a few hours of rented GPU time can be analysed again long after the instance is gone. `bcp rental` scripts the whole rented day — validation, then BF16/FP8/NVFP4 inference across vLLM, SGLang, TensorRT-LLM and Dynamo, then FSDP2 training from 1 to 8 GPUs — stops early on a broken node, resumes after a failure, and strips serials, UUIDs, IPs and hostnames before anything is committed
+- A weekly workflow checks 18 pinned components against their upstream releases and opens a PR with the bumps, including repos that publish several projects from one tag stream or reset their version numbers after moving organisation
+- Honest about where it stands: the CLI, the checks and the rental day are tested in CI against synthetic fixtures in the exact format the real tools print, and every report built from them says so. The Slurm, Kubernetes and Dynamo configs are syntax- and schema-checked drafts. **No real-hardware run yet** — the first is scripted and waiting on rented B200 time
+- `Python · NVIDIA Blackwell · DCGM · NCCL · nvbandwidth · Slurm · Ansible · Kubernetes · GPU Operator · DRA · NVIDIA Dynamo · vLLM · SGLang · TensorRT-LLM · Transformer Engine · GitHub Actions`
+
 ### [advisor-match-service](https://github.com/sahilkalgutkar/advisor-match-service) — AI-based client-advisor matching API
 [![CI](https://github.com/sahilkalgutkar/advisor-match-service/actions/workflows/ci.yml/badge.svg)](https://github.com/sahilkalgutkar/advisor-match-service/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/sahilkalgutkar/advisor-match-service/branch/main/graph/badge.svg)](https://codecov.io/gh/sahilkalgutkar/advisor-match-service)
